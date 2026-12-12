@@ -1,11 +1,11 @@
 import Avatar from "@components/Avatar";
 import { solid } from "@fortawesome/fontawesome-svg-core/import.macro";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { FC, useEffect, useState } from "react";
+import { FC } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import MemberDetails from "@containers/MemberDetails";
 import MemberInfoTab from "@containers/MemberInfoTab";
-import api from "@utils/api";
+import api, { getData } from "@utils/api";
 import { memberStatus } from "@utils/helper";
 import toast from "react-hot-toast";
 import Family from "@containers/Family";
@@ -20,10 +20,15 @@ import { sumSetAction } from "@redux/actions";
 import QrCode from "./QrCode";
 import Present from "./Present";
 import Attendance from "./Attendance";
+import Message from "./Message";
+import useSWR from "swr";
 
 const Page: FC = () => {
-  const [data, setData] = useState<any>({});
-  const { id = "" } = useParams();
+  const { id } = useParams();
+  const { data = {}, mutate } = useSWR(
+    id ? `/member/get/${id}` : null,
+    getData,
+  );
   const navigate = useNavigate();
   const { canUpdate, canDelete } = usePermission("member");
   const { canPost } = usePermission("adidy");
@@ -43,6 +48,7 @@ const Page: FC = () => {
     }
   };
 
+<<<<<<< HEAD
   useEffect(
     () => {
       if (id != "") {
@@ -53,6 +59,8 @@ const Page: FC = () => {
     }, // eslint-disable-next-line
     [id],
   );
+=======
+>>>>>>> 087b7e6 (add send message to mpino page)
   return (
     <div className="min-h-full bg-white">
       <div className="relative h-[430px] md:h-[37vh] rounded-t overflow-hidden">
@@ -78,7 +86,7 @@ const Page: FC = () => {
               {canUpdate && (
                 <ChangeStatus
                   data={data}
-                  onsuccess={(dt) => setData({ ...data, ...dt })}
+                  onsuccess={(dt) => mutate({ ...data, ...dt })}
                 />
               )}
             </div>
@@ -121,16 +129,19 @@ const Page: FC = () => {
               </Button>
             </Adidy>
           )}
-          <Present id={id}>
-            <Button className="bg-green-500 text-white w-fit cursor-pointer">
-              <FontAwesomeIcon
-                icon={solid("user-check")}
-                className="text-white  mr-2"
-                size="sm"
-              />
-              <span>Présent</span>
-            </Button>
-          </Present>
+          {id && (
+            <Present id={id}>
+              <Button className="bg-green-500 text-white w-fit cursor-pointer">
+                <FontAwesomeIcon
+                  icon={solid("user-check")}
+                  className="text-white  mr-2"
+                  size="sm"
+                />
+                <span>Présent</span>
+              </Button>
+            </Present>
+          )}
+
           {canUpdate && (
             <Link to={`/christian/edit/${id}`}>
               <Button className="bg-slate-400 text-white max-w-[150px]">
@@ -143,6 +154,18 @@ const Page: FC = () => {
               </Button>
             </Link>
           )}
+
+          {
+            <Message number={data.phone}>
+              <Button className="bg-primary text-white w-fit">
+                <FontAwesomeIcon
+                  icon={solid("message")}
+                  className="text-white cursor-pointer"
+                  size="sm"
+                />
+              </Button>
+            </Message>
+          }
 
           {canDelete && (
             <Button
