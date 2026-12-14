@@ -48,19 +48,6 @@ const Page: FC = () => {
     }
   };
 
-<<<<<<< HEAD
-  useEffect(
-    () => {
-      if (id != "") {
-        api.get("/member/get/" + id).then((res) => setData(res.data));
-      } else {
-        setData({});
-      }
-    }, // eslint-disable-next-line
-    [id],
-  );
-=======
->>>>>>> 087b7e6 (add send message to mpino page)
   return (
     <div className="min-h-full bg-white">
       <div className="relative h-[430px] md:h-[37vh] rounded-t overflow-hidden">

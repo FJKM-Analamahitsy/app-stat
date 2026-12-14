@@ -10,7 +10,7 @@ const useFilter: any = () => {
   useEffect(() => {
     const p = new URLSearchParams(query);
     Object.keys(filter).forEach((k: any) => {
-      if (filter[k] && filter[k].trim() !== "") {
+      if (filter[k] && filter[k].toString().trim() !== "") {
         p.set(k, filter[k]);
       } else {
         p.delete(k);
@@ -20,7 +20,7 @@ const useFilter: any = () => {
     navigate(`?${p.toString()}`);
   }, [filter]);
 
-  return [params, setFilter];
+  return [params, setFilter, filter];
 };
 
 export default useFilter;

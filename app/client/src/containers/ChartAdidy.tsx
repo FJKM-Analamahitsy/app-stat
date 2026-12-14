@@ -1,6 +1,6 @@
 import api, { getData } from "@utils/api";
 import dayjs from "dayjs";
-import { FC, useEffect, useState } from "react";
+import { FC, useEffect, useMemo, useState } from "react";
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -14,6 +14,7 @@ import {
 import { Line } from "react-chartjs-2";
 import Select from "@components/Select";
 import useSWR from "swr";
+import useFilter from "@hooks/useFilter";
 
 ChartJS.register(
   CategoryScale,
@@ -27,47 +28,45 @@ ChartJS.register(
 
 const ChartAdidy: FC = () => {
   const now = useState(new Date())[0];
-  const [data, setData] = useState<any>([]);
-  const [year, setYear] = useState(dayjs().format("YYYY"));
-  const {} = useSWR("stat/offering", getData);
-  const chart = {
-    labels: data.map((v: any) => dayjs(v._id.date).format("DD-MM")),
-    datasets: [
-      {
-        label: "chretien",
-        data: data.map((v: any) => v.count),
-        borderColor: "rgb(53, 162, 235)",
-        backgroundColor: "rgba(53, 162, 235, 0.7)",
-        tension: 0.5,
-      },
-    ],
-  };
+  const [params, setFilter, filter] = useFilter();
+  const [view, setView] = useState("count");
+  const { data: offering } = useSWR("stat/offering", getData);
+  const { data } = useSWR(`/adidy/summary/annualy?${params}`, getData);
 
-  const chartMtt = {
-    labels: data.map((v: any) => dayjs(v._id.date).format("DD-MM")),
-    datasets: [
-      {
-        label: "Montant",
-        data: data.map((v: any) => v.sum),
-        borderColor: "rgb(53, 162, 235)",
-        backgroundColor: "rgba(53, 162, 235, 0.7)",
-        tension: 0.5,
-      },
-    ],
-  };
+  const chart = useMemo(() => {
+    if (!data) return null;
+    console.log(view);
+    return {
+      labels: data.map((v: any) => dayjs(v._id.date).format("DD-MM")),
+      datasets: [
+        {
+          label: view === "count" ? "chretien" : "Montant",
+          data: data.map((v: any) => (view === "count" ? v.count : v.sum)),
+          borderColor: "rgb(53, 162, 235)",
+          backgroundColor: "rgba(53, 162, 235, 0.7)",
+          tension: 0.5,
+        },
+      ],
+    };
+  }, [data, view]);
+
   useEffect(() => {
-    api.get(`/adidy/summary/annualy?year=${year}`).then((res) => {
-      setData(res.data);
-    });
-  }, [year]);
+    setFilter((prev: any) => ({ ...prev, year: new Date().getFullYear() }));
+  }, []);
   return (
     <div className="bg-white rounded p-4">
       <div className="flex justify-between">
         <p className="font-medium text-lg">Adidy</p>
-        <div>
+        <div className="flex gap-2">
           <Select
-            value={data.year}
-            onChange={(e) => setYear(e.target.value)}
+            value={view}
+            onChange={(e) => setView(e.target.value)}
+            options={["Chretien", "Montant"]}
+            valueIndex={false}
+          />
+          <Select
+            value={filter.year}
+            onChange={(e) => setFilter({ ...filter, year: e.target.value })}
             options={[
               ...Array.from(Array(4).keys()).map((i) =>
                 (now.getFullYear() - i).toString(),
@@ -79,11 +78,9 @@ const ChartAdidy: FC = () => {
       </div>
       <div className=" grid grid-cols-2">
         <div className="">
-          <Line data={chart} options={{ responsive: true }} />
+          {chart && <Line data={chart} options={{ responsive: true }} />}
         </div>
-        <div>
-          <Line data={chartMtt} options={{ responsive: true }} />
-        </div>
+        <div></div>
       </div>
     </div>
   );
